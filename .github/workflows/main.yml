@@ -2,7 +2,7 @@ name: VCAM Build
 on: [push, workflow_dispatch]
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
       - name: Setup Theos
@@ -10,14 +10,14 @@ jobs:
           git clone --recursive https://github.com/theos/theos.git $HOME/theos
           echo "THEOS=$HOME/theos" >> $GITHUB_ENV
       - name: Install dependencies
-        run: brew install ldid xz zstd
+        run: brew install ldid xz zstd dpkg
       - name: Install SDK
         run: |
           mkdir -p $HOME/theos/sdks
           curl -L https://github.com/theos/sdks/archive/master.zip -o master.zip
-          unzip -q master.zip
-          mv sdks-master/*.sdk $HOME/theos/sdks/
-          rm -rf master.zip sdks-master
+          ditto -xk master.zip temp_sdks
+          cp -R temp_sdks/sdks-master/*.sdk $HOME/theos/sdks/
+          rm -rf master.zip temp_sdks
       - name: Build
         run: |
           make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
